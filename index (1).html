@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>FIGHT MODE</title><style>
+:root{color-scheme:dark;--bg:#0a0a0a;--cd:#171717;--rd:#e11d2a;--tx:#fff;--mt:#9a9a9a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding-bottom:76px}
+#v{padding:14px;animation:f .3s}@keyframes f{from{opacity:0;transform:translateY(8px)}}
+h1{margin:4px 0 12px;letter-spacing:2px}h1 span{color:var(--rd)}h2{margin:6px 0}
+.card{background:var(--cd);border:1px solid #2a2a2a;border-radius:14px;padding:12px;margin:0 0 10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g3 .card{text-align:center;margin:0}.g3 b{font-size:22px;display:block}
+small,.mt{color:var(--mt)}.big{font-size:26px;font-weight:800;color:var(--rd)}
+.bar{height:8px;background:#2a2a2a;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--rd);transition:width .6s}
+button,select,input,textarea{font:inherit;color:var(--tx);background:#222;border:1px solid #333;border-radius:10px;padding:10px}
+button{background:var(--rd);border:0;font-weight:700;cursor:pointer;width:100%;margin-top:6px}button:active{transform:scale(.97)}
+button.s{background:#262626;width:auto;padding:8px 10px;margin:2px;font-size:13px}button.s.on{background:var(--rd)}
+input[type=range]{width:100%;padding:0}select,textarea,input[type=number]{width:100%}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #222}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:#111;border-top:1px solid #2a2a2a;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;border-radius:0;margin:0;font-size:11px;color:var(--mt);padding:10px 2px}nav button.on{color:var(--rd)}
+.wk{display:flex;gap:4px}.wk span{flex:1;text-align:center;padding:6px 0;border-radius:8px;background:#222;font-size:11px;color:var(--mt)}.wk span.on{background:var(--rd);color:#fff}
+.ov{position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}.ov[hidden]{display:none}
+.huge{font-size:110px;font-weight:900;color:var(--rd);line-height:1}.kw{font-size:64px;font-weight:900;color:#fff;text-shadow:0 0 24px var(--rd)}
+.rw{display:flex;gap:8px;width:100%;max-width:340px}
+#tt{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:16px;background:var(--rd);padding:12px;border-radius:12px;z-index:20;text-align:center;font-weight:700;display:none}
+.ok{color:#4ade80}.up{color:#4ade80}.dn{color:#f87171}
+</style></head><body>
+<div id="tt"></div><div id="v"></div>
+<div id="run" class="ov" hidden><small id="rl"></small><h2 id="rn"></h2><div class="huge" id="rc">0</div><div class="mt" id="rs"></div>
+<div class="rw"><button id="bp" onclick="pz()">⏸ إيقاف</button><button onclick="rst()">↺ إعادة</button><button onclick="stp()">⏹ إنهاء</button></div>
+<div id="rsp"></div><button class="s" onclick="tm()" id="bm">🎵 الموسيقى</button></div>
+<div id="ko" class="ov" hidden><small>KUMITE</small><div class="kw" id="kw">استعد</div><div class="huge" id="kt" style="font-size:48px">0:00</div>
+<div class="rw"><button id="kp" onclick="kpz()">⏸ إيقاف</button><button onclick="kst()">⏹ إنهاء</button></div></div>
+<div id="to" class="ov" hidden><h2 id="tn"></h2><p class="mt" id="td"></p><div class="huge" id="tv" style="font-size:64px"></div><div id="tb" class="rw"></div><button class="s" onclick="tcl()">إغلاق</button></div>
+<nav id="nv"></nav>
+<script>
+const $=s=>document.querySelector(s),D=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const dk=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const ld=()=>{try{return JSON.parse(localStorage.getItem('fm'))||{}}catch(e){return{}}};
+const S=Object.assign({goal:'general',lv:1,days:[0,2,4,6],xp:0,cp:0,streak:0,wc:0,done:{},tests:{},chk:dk(),vol:1,voice:'',spd:1,mus:1,mv:.5,tempo:120,rt:'18:00',k:{dur:60,gap:3,diff:1,rate:1.1,cmds:'شمال,يمين,أمام,خلف,تقدم,تراجع,صد,تفادي,هجوم,استعد'}},ld());
+const sv=()=>{try{localStorage.setItem('fm',JSON.stringify(S))}catch(e){}};
+const LV=[[0,'مبتدئ'],[150,'متدرب'],[400,'متوسط'],[900,'متقدم'],[1800,'خبير'],[3500,'محترف']];
+const lvl=()=>{let r=0;LV.forEach((l,i)=>{if(S.xp>=l[0])r=i});return r};
+const SEC={str:{n:'القوة البدنية',h:1,ex:[['ضغط',8],['سكوات',12],['ضغط الماسي',6]]},spd:{n:'السرعة',h:1,ex:[['جري سريع في المكان',30],['لكمات سريعة',30],['قفز الحبل',40]]},end:{n:'التحمل والنفس',h:1,ex:[['جامبينج جاك',30],['بيربي',6],['ركبة عالية',30]]},rea:{n:'سرعة رد الفعل',h:0,ex:[['تبديل خطوات سريع',20],['لمس الأرض والقفز',10]]},bal:{n:'التوازن وثبات القدمين',h:0,ex:[['رفع الركبة والثبات',10],['وقفة كيبا داتشي',10]]},foo:{n:'الرشاقة وحركة القدمين',h:0,ex:[['خطوات جانبية',20],['تقدم وتراجع',20],['زيجزاج',16]]},abs:{n:'البطن والجذع',h:1,ex:[['بطن',15],['رفع الساقين',10],['بلانك رفع اليد',20]]},flx:{n:'المرونة',h:0,ex:[['فتح الأرجل',10],['مد الظهر',10],['لف الجذع',12]]}};
+const ROT={general:['str','end','abs','spd','flx','foo','bal','rea'],karate:['foo','rea','spd','abs','bal','str','end','flx'],strength:['str','abs','str','end','flx','spd','bal','foo'],endurance:['end','spd','abs','flx','end','foo','str','bal']};
+const GOALS={general:'لياقة عامة',karate:'كاراتيه',strength:'قوة',endurance:'تحمل'};
+const rp=(e,l=S.lv)=>Math.round(e[1]*[.7,1,1.4][l-1]);
+function plan(){const days=[...S.days].sort(),R=ROT[S.goal],p={};let n=0;days.forEach(d=>{let k=R[n%R.length],t=0;const pv=p[d-1];while(pv&&SEC[pv].h&&SEC[k].h&&t<8){n++;k=R[n%R.length];t++}p[d]=k;n++});return p}
+(function(){const a=S.chk.split('-'),c=new Date(a[0],a[1]-1,a[2]),t=new Date();t.setHours(0,0,0,0);while(c<t){if(S.days.includes(c.getDay())&&!S.done[dk(c)]){S.streak=0;S.cp=Math.max(0,S.cp-20)}c.setDate(c.getDate()+1)}S.chk=dk(t);sv()})();
+function wk(){let n=0,m=0;const t=new Date();for(let i=0;i<7;i++){const d=new Date();d.setDate(t.getDate()-i);if(S.done[dk(d)])n++}Object.keys(S.done).forEach(k=>{const a=k.split('-');if(a[0]==t.getFullYear()&&a[1]==t.getMonth()+1)m++});return{n,m,pct:Math.min(100,Math.round(n/Math.max(1,S.days.length)*100))}}
+function toast(t){const e=$('#tt');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+/* audio */
+let ac,mi,bc=0;const A=()=>ac||(ac=new(window.AudioContext||window.webkitAudioContext)());
+function tone(f,t,d,ty,g){try{const a=A(),o=a.createOscillator(),n=a.createGain();o.type=ty;o.frequency.setValueAtTime(f,a.currentTime+t);n.gain.setValueAtTime(g,a.currentTime+t);n.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+d);o.connect(n).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d)}catch(e){}}
+const win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.25,'triangle',.3*S.vol));
+function kick(){try{const a=A(),o=a.createOscillator(),n=a.createGain();o.frequency.setValueAtTime(150,a.currentTime);o.frequency.exponentialRampToValueAtTime(40,a.currentTime+.15);n.gain.setValueAtTime(.6*S.mv,a.currentTime);n.gain.exponentialRampToValueAtTime(.001,a.currentTime+.2);o.connect(n).connect(a.destination);o.start();o.stop(a.currentTime+.2)}catch(e){}}
+function mus(on){clearInterval(mi);mi=null;$('#bm').textContent=S.mus?'🎵 الموسيقى: تعمل':'🔇 الموسيقى: مكتومة';if(on&&S.mus){try{A().resume()}catch(e){}mi=setInterval(()=>{bc++;kick();if(bc%2)tone(bc%8<4?55:73,0,.2,'sawtooth',.12*S.mv)},60000/S.tempo)}}
+function tm(){S.mus=S.mus?0:1;sv();mus(!!run&&!run.paused||(K&&!K.p))}
+let VO=[];const gv=()=>{VO=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>v.lang.toLowerCase().startsWith('ar'))};gv();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{gv()};
+function say(t,r){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';const v=VO.find(x=>x.name===S.voice)||VO[0];if(v)u.voice=v;u.rate=r||[1.5,1,.75][S.spd];u.volume=S.vol;speechSynthesis.speak(u)}
+/* workout */
+let run=null;const SP=[{n:'سهل',g:650},{n:'متوسط',g:1000},{n:'صعب',g:1700}];
+const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function show(id,on=true){$(id).hidden=!on}
+function spb(){$('#rsp').innerHTML=SP.map((s,i)=>`<button class="s ${S.spd==i?'on':''}" onclick="S.spd=${i};sv();spb()">${s.n}</button>`).join('')}
+function go(list,daily,label){run={list,i:0,c:0,paused:false,t:null,ph:'rest',daily};$('#rl').textContent=label||'';spb();show('#run');mus(true);$('#bp').textContent='⏸ إيقاف';exs()}
+function exs(){const e=run.list[run.i];run.c=0;run.ph='count';$('#rn').textContent=e[0]+' ('+(run.i+1)+'/'+run.list.length+')';$('#rc').textContent=0;$('#rs').textContent='الهدف: '+e[1]+' عدّة';say(e[0]+'. '+e[1]+' عدّة. ابدأ');run.t=setTimeout(tk,3200)}
+function tk(){if(run.paused)return;const e=run.list[run.i];run.c++;$('#rc').textContent=run.c;say(String(run.c));if(run.c>=e[1]){run.ph='rest';run.t=setTimeout(ed,SP[S.spd].g+500)}else run.t=setTimeout(tk,SP[S.spd].g)}
+function ed(){if(run.paused)return;run.i++;if(run.i>=run.list.length)return fin();$('#rs').textContent='استراحة...';say('أحسنت. استراحة قصيرة');run.t=setTimeout(exs,5000)}
+function pz(){if(!run.paused){run.paused=true;clearTimeout(run.t);speechSynthesis.cancel();clearInterval(mi);$('#bp').textContent='▶ استكمال'}else{run.paused=false;$('#bp').textContent='⏸ إيقاف';mus(true);run.t=setTimeout(run.ph=='count'?tk:ed,500)}}
+function rst(){clearTimeout(run.t);run.i=0;run.paused=false;$('#bp').textContent='⏸ إيقاف';mus(true);exs()}
+function stp(){clearTimeout(run.t);speechSynthesis.cancel();mus(false);show('#run',false);run=null;R()}
+function fin(){clearTimeout(run.t);mus(false);const d=run.daily,k=dk();let x=15;if(d&&!S.done[k]){S.done[k]=1;S.streak++;S.cp+=20;x=50+Math.min(S.streak,10)*5}S.xp+=x;S.wc++;sv();win();say('ممتاز! خلصت التمرين. أنت بطل');show('#run',false);run=null;toast('🔥 +'+x+' XP — تمرين مكتمل!');R()}
+function daily(){const k=plan()[new Date().getDay()];go(SEC[k].ex.map(e=>[e[0],rp(e)]),true,SEC[k].n)}
+function one(s,i,l){const c=+($('#cu')||{}).value,e=SEC[s].ex[i];go([[e[0],c>0?c:rp(e,l)]],false,SEC[s].n)}
+/* kumite */
+let K=null;
+function kgo(){const c=S.k.cmds.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean);if(c.length<2)return toast('أضف أمرين على الأقل');K={c,end:Date.now()+S.k.dur*1000,p:0,last:''};show('#ko');$('#kp').textContent='⏸ إيقاف';$('#kw').textContent='استعد';mus(true);say('استعد',S.k.rate);K.t=setTimeout(kn,2500);K.tt=setInterval(()=>{if(!K.p)$('#kt').textContent=fmt(Math.max(0,K.end-Date.now()))},250)}
+function kn(){if(K.p)return;if(Date.now()>=K.end)return kend();let w;do{w=K.c[Math.random()*K.c.length|0]}while(w===K.last);K.last=w;$('#kw').textContent=w;say(w,S.k.rate);K.t=setTimeout(kn,S.k.gap*[1.3,1,.6][S.k.diff]*(.7+Math.random()*.6)*1000)}
+function kpz(){if(!K.p){K.p=1;K.left=K.end-Date.now();clearTimeout(K.t);speechSynthesis.cancel();clearInterval(mi);$('#kp').textContent='▶ استكمال'}else{K.p=0;K.end=Date.now()+K.left;$('#kp').textContent='⏸ إيقاف';mus(true);kn()}}
+function kcl(){clearTimeout(K.t);clearInterval(K.tt);speechSynthesis.cancel();mus(false);show('#ko',false);K=null}
+function kst(){kcl();R()}
+function kend(){kcl();S.xp+=30;S.wc++;sv();win();toast('🥋 انتهى الكوميتيه +30 XP');R()}
+/* tests */
+const TS=[{id:'end',n:'اختبار التحمل',d:'جامبينج جاك بدون توقف. اضغط ابدأ وأوقف عند التعب.',u:'ث',t:'sw',b:1},{id:'rea',n:'سرعة الاستجابة',d:'اضغط بأسرع ما تقدر لما اللون يتغير.',u:'ملي ث',t:'rx',b:0},{id:'bal',n:'اختبار التوازن',d:'قف على قدم واحدة وعيناك مغمضتان.',u:'ث',t:'sw',b:1},{id:'agi',n:'اختبار الرشاقة',d:'زمن 10 خطوات جانبية ذهاباً وإياباً بين علامتين.',u:'ث',t:'sw',b:0},{id:'gen',n:'اللياقة العامة',d:'عدد الضغط في دقيقة. اكتب الرقم.',u:'عدّة',t:'in',b:1}];
+let T=null;
+function tst(i){const t=TS[i];T={t,i};$('#tn').textContent=t.n;$('#td').textContent=t.d;$('#tv').textContent='';show('#to');const b=$('#tb');
+if(t.t=='sw')b.innerHTML='<button id="tg" onclick="tsw()">▶ ابدأ</button>';
+else if(t.t=='rx')b.innerHTML='<button id="tg" onclick="trx()">ابدأ</button>';
+else b.innerHTML='<input type="number" id="ti" placeholder="العدد"><button onclick="tin()">حفظ</button>'}
+function tcl(){clearInterval(T&&T.iv);clearTimeout(T&&T.to);T=null;show('#to',false);R()}
+function tsv(v){const a=S.tests[T.t.id]=S.tests[T.t.id]||[],p=a.length?a[a.length-1].v:null;a.push({d:dk(),v});S.xp+=20;sv();win();const df=p==null?'':(v==p?' (نفس النتيجة)':' ('+((v>p)==!!T.t.b?'تحسّن ✅':'أقل من السابق')+')');$('#tv').textContent=v+' '+T.t.u;toast('تم الحفظ'+df+' +20 XP')}
+function tsw(){const g=$('#tg');if(!T.iv){T.t0=Date.now();g.textContent='⏹ أوقف';T.iv=setInterval(()=>$('#tv').textContent=((Date.now()-T.t0)/1000).toFixed(1),100)}else{clearInterval(T.iv);T.iv=null;const v=+((Date.now()-T.t0)/1000).toFixed(1);g.textContent='▶ أعد';tsv(v)}}
+function trx(){const g=$('#tg');if(T.st=='w'){clearTimeout(T.to);T.st=0;g.textContent='ابدأ';$('#tv').textContent='بدري! أعد';return}if(T.st=='g'){T.st=0;g.style.background='';g.textContent='أعد';tsv(Math.round(performance.now()-T.t0));return}T.st='w';$('#tv').textContent='';g.textContent='استنى...';T.to=setTimeout(()=>{T.st='g';g.style.background='#16a34a';g.textContent='اضغط الآن!';T.t0=performance.now()},1000+Math.random()*3000)}
+function tin(){const v=+$('#ti').value;if(v>0)tsv(v)}
+/* views */
+let tab='home';
+const V={
+home(){const r=lvl(),nx=LV[r+1],p=plan(),td=new Date().getDay(),k=p[td],w=wk();return`<h1>FIGHT <span>MODE</span></h1>
+<div class=card><div class=big>${LV[r][1]}</div><small>XP ${S.xp}${nx?' / '+nx[0]:''}</small><div class=bar><i style="width:${nx?Math.min(100,(S.xp-LV[r][0])/(nx[0]-LV[r][0])*100):100}%"></i></div></div>
+<div class=g3><div class=card><b>🔥${S.streak}</b><small>أيام الالتزام</small></div><div class=card><b>⚡${S.cp}</b><small>نقاط الاستمرارية</small></div><div class=card><b>${w.pct}%</b><small>تقدم الأسبوع</small></div></div>
+<div class=card><small>تمرين اليوم · ${D[td]}</small>${k?`<h2>${SEC[k].n}</h2><p>${SEC[k].ex.map(e=>e[0]+' × '+rp(e)).join('<br>')}</p>${S.done[dk()]?'<p class=ok>✅ أنجزت تمرين اليوم</p>':''}<button onclick="daily()">ابدأ التدريب</button>`:'<h2>يوم راحة 😴</h2><p class=mt>الراحة جزء من التدريب. تقدر تتمرن حر من تبويب الأقسام.</p>'}</div>
+<div class=card><small>جدول الأسبوع</small><div class=wk>${D.map((d,i)=>`<span class="${p[i]?'on':''}" title="${p[i]?SEC[p[i]].n:''}">${d.slice(0,4)}</span>`).join('')}</div></div>`},
+sec(){return`<h1>الأقسام</h1><div class=card><small>عدد مخصص للعدّات (اختياري)</small><input type=number id=cu placeholder="مثلاً 25"></div>`+Object.keys(SEC).map(s=>`<div class=card><b>${SEC[s].n}</b>${SEC[s].ex.map((e,i)=>`<div class=row><span>${e[0]}</span><span>${[1,2,3].map(l=>`<button class=s onclick="one('${s}',${i},${l})">${['مبتدئ','متوسط','متقدم'][l-1]} ${rp(e,l)}</button>`).join('')}</span></div>`).join('')}</div>`).join('')},
+kum(){const k=S.k;return`<h1>كوميتيه 🥋</h1><div class=card><p class=mt>أوامر عشوائية بالصوت لتدريب سرعة الاستجابة. تدرّب في مساحة فاضية وآمنة.</p>
+<small>المدة</small><div>${[60,120,180].map(d=>`<button class="s ${k.dur==d?'on':''}" onclick="S.k.dur=${d};sv();R()">${d/60} د</button>`).join('')}</div>
+<small>الصعوبة</small><div>${['سهل','متوسط','صعب'].map((n,i)=>`<button class="s ${k.diff==i?'on':''}" onclick="S.k.diff=${i};sv();R()">${n}</button>`).join('')}</div>
+<small>الوقت بين الأوامر: ${k.gap} ث</small><input type=range min=1 max=6 step=.5 value=${k.gap} onchange="S.k.gap=+this.value;sv();R()">
+<small>سرعة صوت الأوامر: ${k.rate}</small><input type=range min=.7 max=1.7 step=.1 value=${k.rate} onchange="S.k.rate=+this.value;sv();R()">
+<small>الأوامر (افصل بفاصلة)</small><textarea rows=3 onchange="S.k.cmds=this.value;sv()">${k.cmds}</textarea><button onclick="kgo()">ابدأ الكوميتيه</button></div>`},
+tst(){return`<h1>الاختبارات</h1>`+TS.map((t,i)=>{const a=S.tests[t.id]||[],l=a[a.length-1],p=a[a.length-2];let df='';if(l&&p){const dd=+(l.v-p.v).toFixed(1);df=`<span class="${dd==0?'':(dd>0)==!!t.b?'up':'dn'}">${dd>0?'+':''}${dd}</span>`}return`<div class=card><b>${t.n}</b><div class=row><span class=mt>الحالي: ${l?l.v+' '+t.u:'—'}</span><span class=mt>السابق: ${p?p.v:'—'} ${df}</span></div><button onclick="tst(${i})">ابدأ الاختبار</button></div>`}).join('')},
+me(){const w=wk(),dc=Object.keys(S.done).length;return`<h1>حسابي</h1>
+<div class=card><div class=row><span>أيام التدريب</span><b>${dc}</b></div><div class=row><span>التمارين المكتملة</span><b>${S.wc}</b></div><div class=row><span>تحدي الأسبوع: 3 تمارين</span><b>${Math.min(3,w.n)}/3 ${w.n>=3?'✅':''}</b></div><div class=row><span>تحدي الشهر: 12 يوم</span><b>${Math.min(12,w.m)}/12 ${w.m>=12?'✅':''}</b></div></div>
+<div class=card><b>خطتي</b><small> الهدف</small><select onchange="S.goal=this.value;sv();R()">${Object.keys(GOALS).map(g=>`<option value=${g} ${S.goal==g?'selected':''}>${GOALS[g]}</option>`).join('')}</select>
+<small>المستوى</small><div>${['مبتدئ','متوسط','متقدم'].map((n,i)=>`<button class="s ${S.lv==i+1?'on':''}" onclick="S.lv=${i+1};sv();R()">${n}</button>`).join('')}</div>
+<small>أيام التدريب</small><div>${D.map((d,i)=>`<button class="s ${S.days.includes(i)?'on':''}" onclick="tg(${i})">${d}</button>`).join('')}</div></div>
+<div class=card><b>الصوت والموسيقى</b><small> صوت المدرب</small><select onchange="S.voice=this.value;sv()"><option value="">تلقائي</option>${VO.map(v=>`<option ${S.voice==v.name?'selected':''}>${v.name}</option>`).join('')}</select>${VO.length?'':'<small>لا يوجد صوت عربي في جهازك، ثبّت صوت عربي من إعدادات النطق في أندرويد.</small>'}
+<small>مستوى صوت المدرب</small><input type=range min=.1 max=1 step=.1 value=${S.vol} onchange="S.vol=+this.value;sv()">
+<small>سرعة العد</small><div>${SP.map((s,i)=>`<button class="s ${S.spd==i?'on':''}" onclick="S.spd=${i};sv();R()">${s.n}</button>`).join('')}</div>
+<button class=s onclick="tm();R()">${S.mus?'🎵 الموسيقى تعمل':'🔇 الموسيقى مكتومة (الصوت يعمل)'}</button>
+<small>إيقاع الموسيقى</small><div>${[[80,'هادئ'],[120,'متوسط'],[150,'سريع']].map(a=>`<button class="s ${S.tempo==a[0]?'on':''}" onclick="S.tempo=${a[0]};sv();R()">${a[1]}</button>`).join('')}</div>
+<small>مستوى الموسيقى</small><input type=range min=.1 max=1 step=.1 value=${S.mv} onchange="S.mv=+this.value;sv()"></div>
+<div class=card><b>التذكير اليومي</b><input type=time value=${S.rt} onchange="S.rt=this.value;sv();rs()"><button onclick="nt()">تفعيل الإشعارات</button><small>داخل التطبيق: التذكير يعمل حتى والتطبيق مقفول، في أيام التدريب فقط.</small></div>
+<button class=s onclick="if(confirm('مسح كل التقدم؟')){localStorage.removeItem('fm');location.reload()}">مسح البيانات</button>`}};
+function tg(i){const a=S.days.indexOf(i);if(a>=0){if(S.days.length>1)S.days.splice(a,1)}else S.days.push(i);sv();rs();R()}
+const NAT=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+async function sched(){const LN=NAT()&&Capacitor.Plugins.LocalNotifications;if(!LN)return false;try{const p=await LN.requestPermissions();if(p.display!=='granted')return false;const q=await LN.getPending();if(q.notifications.length)await LN.cancel({notifications:q.notifications});const t=S.rt.split(':').map(Number);await LN.schedule({notifications:S.days.map(d=>({id:100+d,title:'FIGHT MODE 🥋',body:'وقت التدريب! تمرين اليوم في انتظارك',schedule:{on:{weekday:d+1,hour:t[0],minute:t[1]},allowWhileIdle:true}}))});return true}catch(e){return false}}
+const rs=()=>{if(S.non)sched()};
+async function nt(){if(NAT()){const ok=await sched();S.non=ok?1:0;sv();return toast(ok?'تم تفعيل التذكير اليومي حتى والتطبيق مقفول':'الإشعارات مرفوضة، فعّلها من إعدادات التطبيق')}if(!window.Notification)return toast('المتصفح لا يدعم الإشعارات');Notification.requestPermission().then(p=>toast(p=='granted'?'تم تفعيل الإشعارات':'الإشعارات مرفوضة'))}
+setInterval(()=>{const n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');if(!NAT()&&t===S.rt&&S.days.includes(n.getDay())&&S.nt!==dk()&&window.Notification&&Notification.permission==='granted'){S.nt=dk();sv();new Notification('FIGHT MODE',{body:'وقت التدريب! 🥋'})}},20000);
+const TB=[['home','🏠','الرئيسية'],['sec','💪','الأقسام'],['kum','🥋','كوميتيه'],['tst','📊','اختبارات'],['me','👤','حسابي']];
+function R(){$('#v').innerHTML=V[tab]();$('#nv').innerHTML=TB.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';R();scrollTo(0,0)">${t[1]}<br>${t[2]}</button>`).join('')}
+R();if(S.non)sched();
+</script></body></html>
